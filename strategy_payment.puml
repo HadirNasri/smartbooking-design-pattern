@@ -1,0 +1,26 @@
+@startuml
+title Pattern Strategy - Paiement
+
+package "strategy" {
+    interface PaymentStrategy {
+        + pay(amount : double) : void
+    }
+
+    class CardPayment
+    class PaypalPayment
+    class WalletPayment
+
+    class PaymentContext {
+        - strategy : PaymentStrategy
+        + setStrategy(strategy : PaymentStrategy)
+        + executePayment(amount : double)
+    }
+}
+
+PaymentStrategy <|.. CardPayment
+PaymentStrategy <|.. PaypalPayment
+PaymentStrategy <|.. WalletPayment
+
+PaymentContext o-- PaymentStrategy
+
+@enduml

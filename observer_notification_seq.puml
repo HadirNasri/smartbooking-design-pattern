@@ -1,0 +1,35 @@
+@startuml
+title Séquence - Pattern Observer (notifications)
+
+actor "BookingService / App" as BS
+participant "NotificationSubject" as NS
+participant "EmailObserver (client)" as E1
+participant "EmailObserver (provider)" as E2
+
+BS -> NS : attach(E1)
+activate NS
+NS --> BS : (ok)
+deactivate NS
+
+BS -> NS : attach(E2)
+activate NS
+NS --> BS : (ok)
+deactivate NS
+
+BS -> NS : notifyAllObservers(message)
+activate NS
+
+NS -> E1 : update(message)
+activate E1
+E1 --> NS : (notification envoyée)
+deactivate E1
+
+NS -> E2 : update(message)
+activate E2
+E2 --> NS : (notification envoyée)
+deactivate E2
+
+NS --> BS : notifications terminées
+deactivate NS
+
+@enduml

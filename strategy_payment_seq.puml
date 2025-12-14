@@ -1,0 +1,22 @@
+@startuml
+title Séquence - Pattern Strategy (paiement)
+
+actor "Code appelant" as Caller
+participant "PaymentContext" as PC
+participant "CardPayment" as CP
+
+Caller -> PC : setStrategy(new CardPayment())
+activate PC
+PC -> CP : créer instance CardPayment
+deactivate PC
+
+Caller -> PC : executePayment(amount)
+activate PC
+PC -> CP : pay(amount)
+activate CP
+CP --> PC : paiement effectué
+deactivate CP
+PC --> Caller : fin paiement
+deactivate PC
+
+@enduml

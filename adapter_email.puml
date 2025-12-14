@@ -1,0 +1,22 @@
+@startuml
+title Pattern Adapter - Envoi d'email via API externe
+
+package "adapter" {
+    interface NotificationSender {
+        + send(destination : String, message : String) : void
+    }
+
+    class EmailAdapter {
+        - emailApi : ExternalEmailApi
+        + send(destination : String, message : String) : void
+    }
+
+    class ExternalEmailApi {
+        + sendMail(mailTo : String, body : String) : void
+    }
+}
+
+NotificationSender <|.. EmailAdapter
+EmailAdapter o-- ExternalEmailApi
+
+@enduml

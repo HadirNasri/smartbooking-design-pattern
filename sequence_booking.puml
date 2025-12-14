@@ -1,0 +1,38 @@
+@startuml
+actor Client as C
+participant "AppTest" as A
+participant "BookingService" as BS
+participant "PaymentContext" as PC
+participant "CardPayment" as CP
+participant "NotificationSubject" as NS
+participant "EmailAdapter" as EA
+participant "ExternalEmailApi" as API
+
+C -> A : lancer scénario SmartBooking()
+
+' 1) Création de la réservation
+A -> BS : createBooking(client, service, slot)\n: Booking
+BS --> A : booking
+
+' 2) Choix de la stratégie de paiement
+A -> PC : setStrategy(new CardPayment())
+A -> PC : executePayment(amount)
+PC -> CP : pay(amount)
+CP --> PC : confirmation paiement
+PC --> A
+
+' 3) Confirmation de la réservation
+A -> BS : confirmBooking(booking.id)
+
+' 4) Notification des acteurs via Observer
+A -> NS : attach(EmailObserver(client.email))\nattach(EmailObserver(provider.email))
+A -> NS : notifyAllObservers(message)
+NS -> NS : pour chaque observer : update(message)
+
+' 5) Envoi d'email via Adapter
+A -> EA : send(client.email, message)
+EA -> API : sendMail(mailTo, body)
+API --> EA : OK
+EA --> A
+
+@enduml

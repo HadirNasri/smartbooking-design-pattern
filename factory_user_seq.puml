@@ -1,0 +1,22 @@
+@startuml
+title Séquence - Pattern Factory (création d'utilisateur)
+
+actor "Code appelant" as Caller
+participant "UserFactory" as UF
+participant "Client" as C
+participant "Provider" as P
+participant "Admin" as A
+
+Caller -> UF : createUser("client") : User
+activate UF
+
+UF -> UF : vérifier le rôle "client"
+UF -> C : new Client()
+activate C
+C --> UF : instance Client
+deactivate C
+
+UF --> Caller : renvoie Client
+deactivate UF
+
+@enduml

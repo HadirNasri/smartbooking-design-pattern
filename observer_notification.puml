@@ -1,0 +1,30 @@
+@startuml
+title Pattern Observer - Notifications
+
+package "observer" {
+    interface NotificationObserver {
+        + update(message : String) : void
+    }
+
+    class EmailObserver {
+        - email : String
+    }
+
+    class SmsObserver {
+        - phone : String
+    }
+
+    class NotificationSubject {
+        - observers : List<NotificationObserver>
+        + attach(o : NotificationObserver)
+        + detach(o : NotificationObserver)
+        + notifyAllObservers(message : String)
+    }
+}
+
+NotificationObserver <|.. EmailObserver
+NotificationObserver <|.. SmsObserver
+
+NotificationSubject "1" o-- "0..*" NotificationObserver
+
+@enduml

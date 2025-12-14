@@ -1,0 +1,33 @@
+@startuml
+title Pattern Decorator - Services avec options
+
+package "decorator" {
+    interface IService {
+        + cost() : double
+        + getDescription() : String
+    }
+
+    class BasicCleaningService {
+        + cost() : double
+        + getDescription() : String
+    }
+
+    abstract class ServiceDecorator {
+        - baseService : IService
+        + cost() : double
+        + getDescription() : String
+    }
+
+    class IroningDecorator {
+        + cost() : double
+        + getDescription() : String
+    }
+}
+
+IService <|.. BasicCleaningService
+IService <|.. ServiceDecorator
+ServiceDecorator <|-- IroningDecorator
+
+ServiceDecorator o-- IService
+
+@enduml

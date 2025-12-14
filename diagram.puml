@@ -1,0 +1,182 @@
+@startuml
+
+' ==========================
+'       PACKAGE MODEL
+' ==========================
+package "model" {
+    abstract class User {
+        - id : Long
+        - name : String
+        - email : String
+        - phone : String
+    }
+
+    class Client
+    class Provider {
+        - speciality : String
+    }
+    class Admin
+
+    class ServiceCategory {
+        - id : Long
+        - name : String
+        - description : String
+    }
+
+    class Service {
+        - id : Long
+        - name : String
+        - basePrice : double
+        - durationInMinutes : int
+        - description : String
+        - active : boolean
+    }
+
+    class Booking {
+        - id : Long
+        - slot : LocalDateTime
+        - confirmed : boolean
+    }
+}
+
+User <|-- Client
+User <|-- Provider
+User <|-- Admin
+
+ServiceCategory "1" -- "0..*" Service
+Provider "1" -- "0..*" Service
+Client "1" -- "0..*" Booking
+Service "1" -- "0..*" Booking
+
+Booking "1" o-- "1" Client
+Booking "1" o-- "1" Service
+
+' ==========================
+'       PACKAGE FACTORY
+' ==========================
+package "factory" {
+    class UserFactory {
+        + createUser(role : String) : User
+    }
+}
+
+UserFactory ..> Client
+UserFactory ..> Provider
+UserFactory ..> Admin
+
+' ==========================
+'       PACKAGE STRATEGY
+' ==========================
+package "strategy" {
+    interface PaymentStrategy {
+        + pay(amount : double) : void
+    }
+
+    class CardPayment
+    class PaypalPayment
+    class WalletPayment
+
+    class PaymentContext {
+        - strategy : PaymentStrategy
+        + setStrategy(strategy : PaymentStrategy)
+        + executePayment(amount : double)
+    }
+}
+
+PaymentStrategy <|.. CardPayment
+PaymentStrategy <|.. PaypalPayment
+PaymentStrategy <|.. WalletPayment
+
+PaymentContext o-- PaymentStrategy
+
+' ==========================
+'       PACKAGE OBSERVER
+' ==========================
+package "observer" {
+    interface NotificationObserver {
+        + update(message : String) : void
+    }
+
+    class EmailObserver {
+        - email : String
+    }
+    class SmsObserver {
+        - phone : String
+    }
+
+    class NotificationSubject {
+        - observers : List<NotificationObserver>
+        + attach(o : NotificationObserver)
+        + detach(o : NotificationObserver)
+        + notifyAllObservers(message : String)
+    }
+}
+
+NotificationObserver <|.. EmailObserver
+NotificationObserver <|.. SmsObserver
+
+NotificationSubject "1" o-- "0..*" NotificationObserver
+
+' ==========================
+'       PACKAGE DECORATOR
+' ==========================
+package "decorator" {
+    interface IService {
+        + cost() : double
+        + getDescription() : String
+    }
+
+    class BasicCleaningService
+
+    abstract class ServiceDecorator {
+        - baseService : IService
+    }
+
+    class IroningDecorator
+}
+
+IService <|.. BasicCleaningService
+IService <|.. ServiceDecorator
+ServiceDecorator <|-- IroningDecorator
+ServiceDecorator o-- IService
+
+' ==========================
+'       PACKAGE ADAPTER
+' ==========================
+package "adapter" {
+    interface NotificationSender {
+        + send(destination : String, message : String) : void
+    }
+
+    class ExternalEmailApi {
+        + sendMail(mailTo : String, body : String)
+    }
+
+    class EmailAdapter {
+        - emailApi : ExternalEmailApi
+        + send(destination : String, message : String)
+    }
+}
+
+NotificationSender <|.. EmailAdapter
+EmailAdapter o-- ExternalEmailApi
+
+' ==========================
+'       PACKAGE SERVICE
+' ==========================
+package "service" {
+    class BookingService {
+        - bookings : List<Booking>
+        - nextId : long
+        + createBooking(client : Client, service : Service, slot : LocalDateTime) : Booking
+        + confirmBooking(bookingId : Long) : void
+        + cancelBooking(bookingId : Long) : void
+        + isSlotAvailable(provider : Provider, slot : LocalDateTime) : boolean
+        + getBookingsForClient(client : Client) : List<Booking>
+        + getBookingsForProvider(provider : Provider) : List<Booking>
+    }
+}
+
+BookingService "1" o-- "0..*" Booking
+
+@enduml

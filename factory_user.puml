@@ -1,0 +1,33 @@
+@startuml
+title Pattern Factory - Création des utilisateurs
+
+package "model" {
+    abstract class User {
+        - id : Long
+        - name : String
+        - email : String
+        - phone : String
+    }
+
+    class Client
+    class Provider {
+        - speciality : String
+    }
+    class Admin
+}
+
+package "factory" {
+    class UserFactory {
+        + createUser(role : String) : User
+    }
+}
+
+User <|-- Client
+User <|-- Provider
+User <|-- Admin
+
+UserFactory ..> Client
+UserFactory ..> Provider
+UserFactory ..> Admin
+
+@enduml

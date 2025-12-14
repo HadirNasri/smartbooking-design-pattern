@@ -1,0 +1,19 @@
+@startuml
+title Séquence - Pattern Adapter (envoi d'email)
+
+actor "Code appelant" as Caller
+participant "NotificationSender\n(EmailAdapter)" as EA
+participant "ExternalEmailApi" as API
+
+Caller -> EA : send(destination, message)
+activate EA
+
+EA -> API : sendMail(mailTo, body)
+activate API
+API --> EA : OK
+deactivate API
+
+EA --> Caller : envoi terminé
+deactivate EA
+
+@enduml

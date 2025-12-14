@@ -1,0 +1,32 @@
+@startuml
+title Séquence - Pattern Decorator (service avec options)
+
+actor "Code appelant" as Caller
+participant "BasicCleaningService" as BCS
+participant "IroningDecorator" as ID
+
+' 1) Création des objets
+Caller -> BCS : new BasicCleaningService()
+Caller -> ID : new IroningDecorator(BCS)
+
+' 2) Calcul du coût total
+Caller -> ID : cost()
+activate ID
+ID -> BCS : cost()
+activate BCS
+BCS --> ID : coût de base
+deactivate BCS
+ID --> Caller : coût total
+deactivate ID
+
+' 3) Récupération de la description
+Caller -> ID : getDescription()
+activate ID
+ID -> BCS : getDescription()
+activate BCS
+BCS --> ID : description de base
+deactivate BCS
+ID --> Caller : description augmentée
+deactivate ID
+
+@enduml
